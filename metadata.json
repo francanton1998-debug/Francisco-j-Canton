@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Digitalizador de Archivos",
+  "description": "Una aplicación web responsive para digitalizar facturas, remitos, notas, presupuestos, recibos o planillas a partir de fotos o archivos PDF utilizando el modelo multimodal Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "Documento": {
+      "title": "Documento Digitalizado",
+      "description": "Un documento o archivo digitalizado con metadatos extraídos por Gemini y clasificado por el usuario.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "ID del usuario propietario del documento"
+        },
+        "texto": {
+          "type": "string",
+          "description": "El texto plano digitalizado o extraído"
+        },
+        "jsonDoc": {
+          "type": "object",
+          "description": "Objeto JSON estructurado con los detalles del documento"
+        },
+        "csvDoc": {
+          "type": "string",
+          "description": "Datos tabulares del documento en formato CSV o TSV"
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora en que se digitalizó el documento"
+        },
+        "nombreArchivo": {
+          "type": "string",
+          "description": "Nombre original del archivo"
+        },
+        "fileSize": {
+          "type": "string",
+          "description": "Tamaño del archivo digitalizado"
+        },
+        "categoria": {
+          "type": "string",
+          "enum": ["facturas", "remitos", "presupuestos", "notas", "informes", "otros"],
+          "description": "Categoría asignada al documento"
+        },
+        "modeloUsado": {
+          "type": "string",
+          "description": "Modelo de Gemini utilizado para extraer la información"
+        },
+        "thumbnail": {
+          "type": "string",
+          "description": "Miniatura ultra compacta en base64 para previsualización"
+        }
+      },
+      "required": ["userId", "texto", "fecha", "nombreArchivo", "categoria"]
+    }
+  },
+  "firestore": {
+    "/documentos/{documentoId}": {
+      "schema": "Documento",
+      "description": "Colección global que almacena todos los documentos digitalizados organizados por usuario"
+    }
+  }
+}

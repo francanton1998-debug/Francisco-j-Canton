@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Alerta Global de Bloqueo por Defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reglas para la colección de documentos digitalizados
+    match /documentos/{documentoId} {
+      // Un usuario registrado puede leer solo sus propios documentos escaneados (cumple Query Enforcer)
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      // Permitir la eliminación de documentos del usuario propietario
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      // Permitir creación si está logeado y cumple el esquema exacto de tamaño y claves
+      allow create: if isSignedIn() && isValidDocumento(request.resource.data);
+      
+      // Permitir update si es dueño, el nuevo documento es válido y el userId no se altera
+      allow update: if isSignedIn() && isValidDocumento(request.resource.data)
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == resource.data.userId;
+    }
+
+    // --- Funciones Helpers de Auditoría de Acceso ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDocumento(data) {
+      return data.userId == request.auth.uid
+        && data.texto is string && data.texto.size() <= 500000
+        && data.fecha is string && data.fecha.size() <= 100
+        && data.nombreArchivo is string && data.nombreArchivo.size() <= 256
+        && data.categoria is string && data.categoria.size() <= 50
+        && (
+             data.categoria == 'facturas' || 
+             data.categoria == 'remitos' || 
+             data.categoria == 'presupuestos' || 
+             data.categoria == 'notas' || 
+             data.categoria == 'informes' || 
+             data.categoria == 'otros'
+           );
+    }
+  }
+}
